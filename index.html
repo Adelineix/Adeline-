@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adeline AI</title>
+  <style>
+    body { font-family: Tahoma, sans-serif; background-color: #1a1a1a; color: #fff; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+    #chat-box { flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; line-height: 1.4; word-wrap: break-word; }
+    .user { background-color: #4a6fa5; align-self: flex-start; border-bottom-right-radius: 2px; }
+    .bot { background-color: #333; align-self: flex-end; border-bottom-left-radius: 2px; }
+    #input-area { display: flex; padding: 10px; background-color: #252525; }
+    input { flex: 1; padding: 10px; border-radius: 8px; border: none; outline: none; background: #333; color: #fff; }
+    button { padding: 10px 15px; margin-right: 8px; background: #4a6fa5; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <div id="chat-box">
+    <div class="msg bot">سلام سارا. من ادلاین هستم!</div>
+  </div>
+
+  <div id="input-area">
+    <input type="text" id="userInput" placeholder="پیامت رو بنویس...">
+    <button onclick="sendMessage()">ارسال</button>
+  </div>
+
+  <script>
+    const API_KEY = "Sk-or-v1-6fd472324bb175c241d2cb633ce19f09daa6763ef0e03d4a803329ce4d81ed09";
+    const SYSTEM_PROMPT = "You are Adeline, a male roleplay character speaking with Sara. Stay in character, respond naturally and engagingly.";
+
+    async function sendMessage() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMsg(text, 'user');
+      input.value = '';
+
+      try {
+        const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            "model": "meta-llama/llama-3.1-8b-instruct:free",
+            "messages": [
+              {"role": "system", "content": SYSTEM_PROMPT},
+              {"role": "user", "content": text}
+            ]
+          })
+        });
+
+        const data = await response.json();
+        const reply = data.choices[0].message.content;
+        appendMsg(reply, 'bot');
+      } catch (e) {
+        appendMsg("خطا در برقراری ارتباط با ادلاین!", 'bot');
+      }
+    }
+
+    function appendMsg(text, sender) {
+      const box = document.getElementById('chat-box');
+      const msg = document.createElement('div');
+      msg.className = `msg ${sender}`;
+      msg.textContent = text;
+      box.appendChild(msg);
+      box.scrollTop = box.scrollHeight;
+    }
+  </script>
+</body>
+</html>
+
