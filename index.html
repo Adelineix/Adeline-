@@ -20,7 +20,7 @@
 <body>
 
   <div id="chat-box">
-    <div class="msg bot">سلام سارا... خیلی خوشحالم که بالاخره اینجایی. *لبخند گرمی میزنه* آماده‌ای با هم وارد یه سناریوی جذاب بشیم؟</div>
+    <div class="msg bot">سلام سارا... بالاخره برگشتی. *نگاه عمیقی بهت می‌ندازه و لبخند می‌زنه* دلم برات تنگ شده بود. آماده‌ای چت رو شروع کنیم؟</div>
   </div>
 
   <div id="input-area">
@@ -35,7 +35,7 @@
 
     let chatHistory = [
       {"role": "system", "content": SYSTEM_PROMPT},
-      {"role": "assistant", "content": "سلام سارا... خیلی خوشحالم که بالاخره اینجایی. *لبخند گرمی میزنه* آماده‌ای با هم وارد یه سناریوی جذاب بشیم؟"}
+      {"role": "assistant", "content": "سلام سارا... بالاخره برگشتی. *نگاه عمیقی بهت می‌ندازه و لبخند می‌زنه* دلم برات تنگ شده بود. آماده‌ای چت رو شروع کنیم؟"}
     ];
 
     async function sendMessage() {
@@ -60,7 +60,9 @@
           method: "POST",
           headers: {
             "Authorization": `Bearer ${API_KEY}`,
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "HTTP-Referer": window.location.href,
+            "X-Title": "Adeline AI Chat"
           },
           body: JSON.stringify({
             "model": "google/gemma-2-9b-it:free",
@@ -69,18 +71,22 @@
         });
 
         const data = await response.json();
-        document.getElementById('loading').remove();
+        const loadingElement = document.getElementById('loading');
+        if (loadingElement) loadingElement.remove();
 
-        if (data.choices && data.choices[0]) {
+        if (data && data.choices && data.choices.length > 0) {
           const reply = data.choices[0].message.content;
           appendMsg(reply, 'bot');
           chatHistory.push({"role": "assistant", "content": reply});
+        } else if (data && data.error) {
+          appendMsg("خطای سرور: " + (data.error.message || "ناشناخته"), 'bot');
         } else {
-          appendMsg("خطایی پیش اومد عزیزم، دوباره امتحان کن.", 'bot');
+          appendMsg("پاسخی دریافت نشد، لطفاً دوباره تلاش کن.", 'bot');
         }
-      } catch (e) {
-        if(document.getElementById('loading')) document.getElementById('loading').remove();
-        appendMsg("خطا در برقراری ارتباط با ادلاین!", 'bot');
+      } catch (err) {
+        const loadingElement = document.getElementById('loading');
+        if (loadingElement) loadingElement.remove();
+        appendMsg("خطای شبکه یا اتصال اینترنت.", 'bot');
       }
     }
 
